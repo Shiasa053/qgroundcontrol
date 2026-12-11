@@ -71,6 +71,11 @@ Item {
             }
 
             PreFlightCheckButton {
+                name:           qsTr("Landing spot")
+                manualText:     qsTr("Takeoff spot flat, firm and clear (use a landing pad)? The drone lands back here at the end of the mission.")
+            }
+
+            PreFlightCheckButton {
                 name:           qsTr("Flight area")
                 manualText:     qsTr("No people or obstacles near the drone or along the flight path?")
             }
