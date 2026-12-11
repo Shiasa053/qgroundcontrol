@@ -69,6 +69,10 @@ class CustomPlugin : public QGCCorePlugin
     Q_OBJECT
     Q_PROPERTY(bool basicMode   READ basicMode  CONSTANT)
     Q_PROPERTY(bool pinIsSet    READ pinIsSet   NOTIFY pinIsSetChanged)
+    // Pilot-mode plan limits, set by a technician. 0 = no limit / not set.
+    Q_PROPERTY(int batteryFlightMinutes READ batteryFlightMinutes WRITE setBatteryFlightMinutes NOTIFY pilotLimitsChanged)
+    Q_PROPERTY(int maxMissionAltitude   READ maxMissionAltitude   WRITE setMaxMissionAltitude   NOTIFY pilotLimitsChanged)
+    Q_PROPERTY(int maxMissionDistance   READ maxMissionDistance   WRITE setMaxMissionDistance   NOTIFY pilotLimitsChanged)
 
 public:
     explicit CustomPlugin(QObject *parent = nullptr);
@@ -88,6 +92,13 @@ public:
     bool basicMode() const { return _basicMode; }
     bool pinIsSet() const;
 
+    int batteryFlightMinutes() const;
+    int maxMissionAltitude() const;
+    int maxMissionDistance() const;
+    void setBatteryFlightMinutes(int minutes);
+    void setMaxMissionAltitude(int meters);
+    void setMaxMissionDistance(int meters);
+
     /// Sets the technician PIN (4-8 digits). Returns false if the PIN is not valid.
     Q_INVOKABLE bool setPin(const QString &pin);
     /// Returns true if the PIN matches the saved technician PIN.
@@ -97,10 +108,13 @@ public:
 
 signals:
     void pinIsSetChanged();
+    void pilotLimitsChanged();
 
 private:
     static QString _hashPin(const QString &pin, const QByteArray &salt);
     static bool _pinFormatValid(const QString &pin);
+    static int _readLimit(const char *key, int defaultValue);
+    void _writeLimit(const char *key, int value);
 
     bool _basicMode = true;
     bool _restartPending = false;

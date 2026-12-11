@@ -31,6 +31,14 @@ namespace {
     constexpr const char *kAdvancedKey      = "advanced";
     constexpr const char *kPinHashKey       = "pinHash";
     constexpr const char *kPinSaltKey       = "pinSalt";
+    constexpr const char *kBatteryMinKey    = "batteryFlightMinutes";
+    constexpr const char *kMaxAltKey        = "maxMissionAltitude";
+    constexpr const char *kMaxDistKey       = "maxMissionDistance";
+
+    // Defaults: battery flight time unknown until a technician sets it after test flights
+    constexpr int kDefaultBatteryMinutes    = 0;
+    constexpr int kDefaultMaxAltitude       = 120;  // metres above the takeoff point
+    constexpr int kDefaultMaxDistance       = 1000; // metres from the takeoff point
 
     // Flight modes a Basic-mode pilot can pick in the flight mode menu (ArduCopter).
     // Everything else is hidden. Stabilize is hidden on purpose: taking off in Stabilize
@@ -253,6 +261,29 @@ bool CustomPlugin::checkPin(const QString &pin) const
     }
     return _hashPin(pin, salt) == savedHash;
 }
+
+int CustomPlugin::_readLimit(const char *key, int defaultValue)
+{
+    QSettings settings;
+    settings.beginGroup(kSettingsGroup);
+    return qMax(0, settings.value(key, defaultValue).toInt());
+}
+
+void CustomPlugin::_writeLimit(const char *key, int value)
+{
+    QSettings settings;
+    settings.beginGroup(kSettingsGroup);
+    settings.setValue(key, qMax(0, value));
+    settings.endGroup();
+    emit pilotLimitsChanged();
+}
+
+int CustomPlugin::batteryFlightMinutes() const  { return _readLimit(kBatteryMinKey, kDefaultBatteryMinutes); }
+int CustomPlugin::maxMissionAltitude() const    { return _readLimit(kMaxAltKey, kDefaultMaxAltitude); }
+int CustomPlugin::maxMissionDistance() const    { return _readLimit(kMaxDistKey, kDefaultMaxDistance); }
+void CustomPlugin::setBatteryFlightMinutes(int minutes) { _writeLimit(kBatteryMinKey, minutes); }
+void CustomPlugin::setMaxMissionAltitude(int meters)    { _writeLimit(kMaxAltKey, meters); }
+void CustomPlugin::setMaxMissionDistance(int meters)    { _writeLimit(kMaxDistKey, meters); }
 
 void CustomPlugin::requestModeChange(bool advanced)
 {

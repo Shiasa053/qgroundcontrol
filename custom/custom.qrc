@@ -9,5 +9,6 @@
         <file alias="QGroundControl/FlyView/FlyViewCustomLayer.qml">res/basic/FlyView/FlyViewCustomLayer.qml</file>
         <file alias="QGroundControl/FlyView/FlyViewToolStripActionList.qml">res/basic/FlyView/FlyViewToolStripActionList.qml</file>
         <file alias="QGroundControl/FlyView/MultiRotorChecklist.qml">res/basic/FlyView/MultiRotorChecklist.qml</file>
+        <file alias="QGroundControl/PlanView/PlanView.qml">res/basic/PlanView/PlanView.qml</file>
     </qresource>
 </RCC>

@@ -116,6 +116,69 @@ ToolIndicatorPage {
     }
 
     QGCPopupDialogFactory {
+        id:                 limitsDialogFactory
+        dialogComponent:    limitsDialogComponent
+    }
+
+    Component {
+        id: limitsDialogComponent
+
+        QGCPopupDialog {
+            id:         limitsDialog
+            title:      qsTr("Pilot mode limits")
+            buttons:    Dialog.Ok | Dialog.Cancel
+
+            function _toInt(text) {
+                const value = parseInt(text, 10)
+                return isNaN(value) || value < 0 ? 0 : value
+            }
+
+            onAccepted: {
+                root._corePlugin.batteryFlightMinutes = _toInt(batteryField.text)
+                root._corePlugin.maxMissionAltitude   = _toInt(altitudeField.text)
+                root._corePlugin.maxMissionDistance   = _toInt(distanceField.text)
+            }
+
+            GridLayout {
+                columns:        2
+                columnSpacing:  ScreenTools.defaultFontPixelWidth
+                rowSpacing:     ScreenTools.defaultFontPixelHeight / 2
+
+                QGCLabel {
+                    Layout.columnSpan:      2
+                    Layout.preferredWidth:  ScreenTools.defaultFontPixelWidth * 44
+                    wrapMode:               Text.WordWrap
+                    text:                   qsTr("Pilot mode checks every plan against these limits before upload. 0 means no limit.\n\nFlight time: how many minutes the drone can fly on a full battery, measured on test flights. The check keeps 25% in reserve.")
+                }
+
+                QGCLabel { text: qsTr("Flight time on a full battery (min)") }
+                QGCTextField {
+                    id:                 batteryField
+                    text:               root._corePlugin.batteryFlightMinutes
+                    numericValuesOnly:  true
+                    maximumLength:      4
+                }
+
+                QGCLabel { text: qsTr("Maximum height above takeoff (m)") }
+                QGCTextField {
+                    id:                 altitudeField
+                    text:               root._corePlugin.maxMissionAltitude
+                    numericValuesOnly:  true
+                    maximumLength:      5
+                }
+
+                QGCLabel { text: qsTr("Maximum distance from takeoff (m)") }
+                QGCTextField {
+                    id:                 distanceField
+                    text:               root._corePlugin.maxMissionDistance
+                    numericValuesOnly:  true
+                    maximumLength:      6
+                }
+            }
+        }
+    }
+
+    QGCPopupDialogFactory {
         id:                 pilotDialogFactory
         dialogComponent:    pilotDialogComponent
     }
@@ -245,6 +308,18 @@ ToolIndicatorPage {
                 text: root._corePlugin.basicMode ? qsTr("Technician mode") : qsTr("Pilot mode")
                 imageResource: "/res/GearWithPaperPlane.svg"
                 onClicked: root.startModeChange()
+            }
+
+            SubMenuButton {
+                id: limitsButton
+                objectName: "toolbar_viewPilotLimits"
+                implicitHeight: root._toolButtonHeight
+                Layout.fillWidth: true
+                Layout.columnSpan: 2
+                visible: !root._corePlugin.basicMode
+                text: qsTr("Pilot mode limits")
+                imageResource: "/qmlimages/Plan.svg"
+                onClicked: limitsDialogFactory.open()
             }
 
             ColumnLayout {
