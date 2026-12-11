@@ -1,0 +1,13 @@
+<RCC>
+    <!-- Replaces the stock file in both modes (the changes inside only apply in Pilot mode) -->
+    <qresource prefix="/Custom/qml">
+        <file alias="QGroundControl/Toolbar/SelectViewDropdown.qml">res/always/Toolbar/SelectViewDropdown.qml</file>
+        <file alias="QGroundControl/Controls/AppSettings.qml">res/always/Controls/AppSettings.qml</file>
+    </qresource>
+    <!-- Replaces the stock file in Pilot (Basic) mode only; Technician (Advanced) mode uses the stock file -->
+    <qresource prefix="/CustomBasic/qml">
+        <file alias="QGroundControl/FlyView/FlyViewCustomLayer.qml">res/basic/FlyView/FlyViewCustomLayer.qml</file>
+        <file alias="QGroundControl/FlyView/FlyViewToolStripActionList.qml">res/basic/FlyView/FlyViewToolStripActionList.qml</file>
+        <file alias="QGroundControl/FlyView/MultiRotorChecklist.qml">res/basic/FlyView/MultiRotorChecklist.qml</file>
+    </qresource>
+</RCC>
